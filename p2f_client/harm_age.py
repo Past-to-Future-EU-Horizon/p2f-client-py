@@ -1,10 +1,12 @@
 # local libraries
 from p2f_pydantic.harm_age import HARM_Rec_Age
 from .conn import eval_non_ok_return
+from .conn import ACCEPT_DICT, ACCEPT_LIST
+from .conn import standard_ACCEPT_returns
 # Third part libraries
 # Batteries included libraries
 from uuid import UUID
-from typing import List, Optional
+from typing import List, Optional, Literal
 
 class harm_age:
     def __init__(self, p2fclient):
@@ -32,7 +34,8 @@ class harm_age:
     def list_harm_ages(self, 
                        older_year: Optional[int] = None, 
                        recent_year: Optional[int] = None,
-                       dataset_id: Optional[UUID] = None,) -> List[HARM_Rec_Age]:
+                       dataset_id: Optional[UUID] = None,
+                       request_as: Optional[Literal[ACCEPT_LIST]] = "pandas") -> List[HARM_Rec_Age]:
         if dataset_id is not None: 
             dataset_id = str(dataset_id)
         params = {
@@ -40,15 +43,19 @@ class harm_age:
             "older_year_search": older_year,
             "dataset_id": dataset_id
         }
-        params = {x: y for x, y in params if y is not None}
+        params = {x: y for x, y in params.items() if y is not None}
         with self.p2fclient.sessionmaker() as session:
             if self.p2fclient.health_check(session=session):
+                session.headers.update({"Accept": ACCEPT_DICT[request_as]})
                 r = session.get(self.hda_url,
                                 params=params)
                 if r.ok:
-                    return [HARM_Rec_Age(**x) for x in r.json()]
+                    return standard_ACCEPT_returns(r=r,
+                                                   request_as=request_as,
+                                                   pydantic_object=HARM_Rec_Age)
                 else: 
                     eval_non_ok_return(r.status_code)
+                
     def get_harm_age(self, record_hash: str) -> HARM_Rec_Age:
         with self.p2fclient.sessionmaker() as session:
             if self.p2fclient.health_check(session=session):

@@ -1,6 +1,9 @@
+from typing import Literal
+from io import BytesIO, StringIO
 import requests
 from requests.exceptions import HTTPError
 from furl import furl
+import pandas as pd
 
 def eval_non_ok_return(return_code):
     """Raises warnings and errors for the user
@@ -53,3 +56,17 @@ ACCEPT_DICT = {"json": "application/json",
                "csv": "text/csv",
                "pandas": "application/vnd.apache.parquet"}
 ACCEPT_LIST = ["csv", "json", "parquet", "pandas"]
+
+def standard_ACCEPT_returns(r, request_as: Literal[ACCEPT_LIST], pydantic_object):
+    match request_as:
+        case "json":
+            return [pydantic_object(**x) for x in r.json()]
+        case "csv":
+            file = StringIO(r.content.decode("utf-8"))
+            return file
+        case "parquet":
+            file = BytesIO(r.content)
+            return file
+        case "pandas":
+            df = pd.read_parquet(BytesIO(r.content))
+            return df
