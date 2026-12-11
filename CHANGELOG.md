@@ -1,5 +1,10 @@
 # CHANGELOG
 
+### v0.0.52 - 2026-12-11
+
+* Enable table download of harm age
+* Fix json return error in keywords
+
 ### v0.0.51 - 2026-11-23
 
 * Automatic retry on certain 5** API server errors
