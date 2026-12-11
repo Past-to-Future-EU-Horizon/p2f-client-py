@@ -57,7 +57,7 @@ class keywords:
                 local_url = self.key_url / "taxonomies"
                 params = {"taxonomy": taxonomy, 
                         "contains": contains}
-                params = {x: y for x, y in params if y is not None}
+                params = {x: y for x, y in params.items() if y is not None}
                 r = session.get(local_url,
                                 params=params)
                 return loads(r.json())

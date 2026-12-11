@@ -8,6 +8,7 @@ from test_dataset import insert_datasets, list_datasets
 from test_datatypes import insert_datatype, list_datatypes
 from test_locations import insert_location, list_locations
 from test_numeric import create_dataset
+from test_record_age import create_ages, list_ages
 
 P2F_API_HOSTNAME = getenv("P2F_API_HOSTNAME")
 P2F_API_PORT = getenv("P2F_API_PORT")
@@ -47,6 +48,10 @@ if client_continue:
     list_locations(client=client)
     logger.debug("SEQUENCE: Create dataset (numeric)")
     create_dataset(client=client)
+    logger.debug("SEQUENCE: Create ages")
+    create_ages(client=client)
+    logger.debug("SEQUENCE: List ages")
+    list_ages(client=client)
 
 sleep(5)
 logger.debug("SEQUENCE: DUMP REPORTS")

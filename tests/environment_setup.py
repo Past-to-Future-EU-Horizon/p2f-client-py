@@ -156,6 +156,6 @@ while finished == False:
             print("container lost")
         except docker.errors.APIError:
             print("API Error")
-    sleep(1)
+    sleep(0.25)
     if len(client_container_list) < 1: 
         finished = True 

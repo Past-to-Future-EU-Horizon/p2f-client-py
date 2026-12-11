@@ -10,3 +10,5 @@ def create_random_lat():
 
 def create_random_lon():
     return create_random_float(lower=-180, upper=180)
+
+ACCEPT_LIST = ["csv", "json", "parquet", "pandas"]
