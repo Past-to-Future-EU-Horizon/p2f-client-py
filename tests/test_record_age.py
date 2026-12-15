@@ -4,6 +4,7 @@ from test_admincheat import get_random_existing_uuid
 from test_utils import ACCEPT_LIST
 from report_result import add_report
 from logger_tests import logger
+import pandas as pd
 
 def create_ages(client: P2F_Client):
     rec_count = 0
@@ -42,6 +43,18 @@ def list_ages(client: P2F_Client):
     for accept_type in ACCEPT_LIST:
         try:
             ages = client.harm_age.list_harm_ages(request_as=accept_type)
-            add_report(test_name=f"READ HARM AGE {accept_type}", output_text="success text needed", status_code=100)
+            if accept_type in ["json", "pandas"]:
+                logger.debug(f"AGES: Retrieved ages: {len(ages)} ages from api for accept_type {accept_type}")
+                success_text = f"Retrieved {len(ages)} ages successfully"
+            elif accept_type == "csv":
+                ages = pd.read_csv(ages)
+                logger.debug(f"Retrieved ages from api for accept_type {accept_type}")
+                success_text = f"Retrieved ages successfully"
+            elif accept_type == "parquet":
+                ages = pd.read_parquet(ages)
+                logger.debug(f"Retrieved ages from api for accept_type {accept_type}")
+                success_text = f"Retrieved ages successfully"
+            add_report(test_name=f"READ HARM AGE {accept_type}", output_text=success_text, status_code=100)
         except Exception as e:
+            logger.debug(f"Ages listing failed with the message {e}")
             add_report(test_name=f"READ HARM AGE {accept_type}", output_text=e, status_code=999)
