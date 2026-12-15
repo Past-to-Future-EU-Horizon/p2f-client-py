@@ -71,7 +71,8 @@ base_environment = {
     "PG_PORT": api_config["PG_PORT"],
     "PG_DB": api_config["PG_DB"],
     "P2F_TEST_ADMIN_EMAIL": api_config["P2F_ADMIN_EMAIL_ADDRESS"],
-    "P2F_TEST_ADMIN_TOKEN": admin_token
+    "P2F_TEST_ADMIN_TOKEN": admin_token,
+    "P2F_CLIENT_TEST_RUN_ID": shtrid
 }
 
 # Set the PORTAL environment
@@ -123,6 +124,7 @@ client_portal_container = client.containers.run(image=p2f_client_image,
                                                 detach=True,
                                                 name=f"p2f_client_test_portal_{str(hex(test_run_id.fields[-1]))[2:]}",
                                                 network=api_network)
+sleep(1)
 client_admin_container = client.containers.run(image=p2f_client_image,
                                                remove=True,
                                                environment=as_admin_environment,
