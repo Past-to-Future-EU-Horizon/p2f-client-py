@@ -1,10 +1,12 @@
 # Local libraries
 from p2f_pydantic.harm_location import HARM_Bounding_Box, HARM_Location
 from .conn import eval_non_ok_return
+from .conn import ACCEPT_LIST, ACCEPT_DICT
+from .conn import standard_ACCEPT_returns
 # Third Party Libraries
 # Batteries included libraries
 from uuid import UUID
-from typing import Optional, List, Union
+from typing import Optional, List, Union, Literal
 
 class harm_location:
     """Class for interacting with locations on the P2F API. 
@@ -43,7 +45,8 @@ class harm_location:
                             dataset_id: Optional[UUID]=None,
                             datatype_id: Optional[UUID]=None, 
                             record_hash: Optional[str]=None, 
-                            active_locations: Optional[bool] = None,) -> List[HARM_Location]:
+                            active_locations: Optional[bool] = None,
+                            request_as: Optional[Literal[ACCEPT_LIST]] = "pandas") -> List[HARM_Location]:
         """A list of locations based on the filters provided. 
 
         :param bounding_box: Bounding box with N, E, S, W defined in WGS84 Decimal Degrees, defaults to None
@@ -81,9 +84,11 @@ class harm_location:
         params = {x: y for x, y in params.items() if y != None}
         with self.p2fclient.sessionmaker() as session:
             if self.p2fclient.health_check(session=session):
+                session.headers.update({"Accept": ACCEPT_DICT[request_as]})
                 r = session.get(self.hdl_url,
                                 params=params)
-                return [HARM_Location(**x) for x in r.json()]
+                # return [HARM_Location(**x) for x in r.json()]
+                return standard_ACCEPT_returns(r=r, request_as=request_as, pydantic_object=HARM_Location)
     def get_harm_location(self, location_id: UUID) -> HARM_Location:
         """Retrieve an individual HARM Location by its location identifier
 
