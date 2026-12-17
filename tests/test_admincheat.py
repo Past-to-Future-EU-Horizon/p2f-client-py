@@ -33,7 +33,7 @@ def get_random_existing_uuid(endpoint: Literal["dataset",
             datasets = [x.dataset_id for x in datasets]
             rv = choice(datasets)
         case "datatype":
-            datatypes = client.harm_data_type.list_data_types()
+            datatypes = client.harm_data_type.list_data_types(request_as="json")
             datatypes = [x.datatype_id for x in datatypes]
             rv = choice(datatypes)
         case "location":

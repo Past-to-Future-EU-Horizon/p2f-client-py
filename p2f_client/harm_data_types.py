@@ -1,10 +1,12 @@
 # Local libraries
 from p2f_pydantic.harm_data_types import HARM_Data_Type
 from .conn import eval_non_ok_return
+from .conn import ACCEPT_DICT, ACCEPT_LIST
+from .conn import standard_ACCEPT_returns
 # Third Party Libraries
 # Batteries included libraries
 from uuid import UUID
-from typing import Optional, List
+from typing import Optional, List, Literal
 
 class harm_data_type:
     """Class to host the functions of interacting with HARM_Data_Types on
@@ -39,7 +41,8 @@ class harm_data_type:
                         dataset_id: Optional[UUID]=None,
                         location_id: Optional[UUID]=None,
                         is_proxy: Optional[bool]=None,
-                        active_datatypes: Optional[bool]=None) -> List[HARM_Data_Type]:
+                        active_datatypes: Optional[bool]=None,
+                        request_as: Optional[Literal[ACCEPT_LIST]] = "pandas") -> List[HARM_Data_Type]:
         """List HARM_Data_Types as seen on the API
 
         :param measure: What does the HARM_Data_Type Measure, defaults to None
@@ -67,10 +70,12 @@ class harm_data_type:
         params = {x:y for x, y in params.items() if y != None}
         with self.p2fclient.sessionmaker() as session:
             if self.p2fclient.health_check(session=session):
+                session.headers.update({"Accept": ACCEPT_DICT[request_as]})
                 r = session.get(self.hdt_url,
                                 params=params)
                 if r.ok:
-                    return [HARM_Data_Type(**x) for x in r.json()]
+                    # return [HARM_Data_Type(**x) for x in r.json()]
+                    return standard_ACCEPT_returns(r=r, request_as=request_as, pydantic_object=HARM_Data_Type)
                 else: 
                     eval_non_ok_return(r.status_code)
     def get_data_type(self, datatype_id: UUID) -> HARM_Data_Type:

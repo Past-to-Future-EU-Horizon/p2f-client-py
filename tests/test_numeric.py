@@ -8,7 +8,7 @@ from test_admincheat import get_random_existing_uuid
 from test_utils import create_random_float
 import pandas as pd
 
-def create_dataset(client: P2F_Client, n=100):
+def create_numericdataset(client: P2F_Client, n=100):
     dataset_id = get_random_existing_uuid("dataset")
     df = pd.DataFrame(columns=["float_value", "int_value", 
                                "float_m", "float_uv", "float_ui", "float_lv", "float_li",

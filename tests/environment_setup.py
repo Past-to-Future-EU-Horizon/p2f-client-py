@@ -8,6 +8,8 @@ from datetime import datetime
 import socket
 from time import sleep
 import docker
+from p2f_pydantic.harm_data_types import HARM_Data_Type
+
 
 test_run_id = uuid4()
 shtrid = f"{str(hex(test_run_id.fields[-1]))[2:]}"
@@ -71,7 +73,8 @@ base_environment = {
     "PG_PORT": api_config["PG_PORT"],
     "PG_DB": api_config["PG_DB"],
     "P2F_TEST_ADMIN_EMAIL": api_config["P2F_ADMIN_EMAIL_ADDRESS"],
-    "P2F_TEST_ADMIN_TOKEN": admin_token
+    "P2F_TEST_ADMIN_TOKEN": admin_token,
+    "P2F_CLIENT_TEST_RUN_ID": shtrid
 }
 
 # Set the PORTAL environment
@@ -159,3 +162,6 @@ while finished == False:
     sleep(0.25)
     if len(client_container_list) < 1: 
         finished = True 
+
+with open(f"{getcwd()}/tests/{shtrid}/API_LOGS.txt", "w") as f:
+    f.write(get_logs_docker(container=api_container))
