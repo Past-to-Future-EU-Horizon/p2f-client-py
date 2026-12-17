@@ -19,6 +19,7 @@ PG_PORT = int(os.getenv("PG_PORT", 5432))
 P2F_CLIENT_TEST_RUN_ID = os.getenv("P2F_CLIENT_TEST_RUN_ID")
 P2F_TEST_EMAIL = os.getenv("P2F_TEST_EMAIL")
 
+
 connection_str = f"postgresql+psycopg://{PG_USER}:{PG_PASS}@{PG_HOST}:{PG_PORT}/{PG_DB}"
 engine = create_engine(connection_str)
 baseSQL = declarative_base()

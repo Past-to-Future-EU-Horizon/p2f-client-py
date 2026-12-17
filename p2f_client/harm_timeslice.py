@@ -1,10 +1,13 @@
 # Local libraries
 from p2f_pydantic.harm_timeslices import HARM_Timeslice
 from .conn import eval_non_ok_return
+from .conn import ACCEPT_DICT, ACCEPT_LIST
+from .conn import standard_ACCEPT_returns
 # Third Party Libraries
 # Batteries included libraries
 from uuid import UUID
-from typing import Optional, List
+from typing import Optional, List, Literal
+import pandas as pd
 
 class harm_timeslice:
     """Class to interact with HARM Timeslices on the API
@@ -34,7 +37,8 @@ class harm_timeslice:
     def list_timeslices(self,
                         named_time_period: Optional[str]=None, 
                         older_search_age: Optional[int]=None,
-                        recent_search_age: Optional[int]=None,) -> List[HARM_Timeslice]:
+                        recent_search_age: Optional[int]=None,
+                        request_as: Optional[Literal[ACCEPT_LIST]] = "pandas") -> List[HARM_Timeslice]:
         """Retrieve a list of timeslices that exist on the P2F API
 
         :param named_time_period: A named time period that is agreed upon by the P2F Consortium, defaults to None
@@ -52,8 +56,10 @@ class harm_timeslice:
         params = {x: y for x, y in params.items() if y != None}
         with self.p2fclient.sessionmaker() as session:
             if self.p2fclient.health_check(session=session):
+                session.headers.update({"Accept": ACCEPT_DICT[request_as]})
                 r = session.get(self.ht_url, 
                                 params=params)
+                return standard_ACCEPT_returns(r=r, request_as=request_as, pydantic_object=HARM_Timeslice)
                 if r.ok:
                     return [HARM_Timeslice(**x) for x in r.json()]
                 else: 

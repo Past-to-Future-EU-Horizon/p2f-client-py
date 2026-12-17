@@ -3,7 +3,7 @@ from secrets import token_urlsafe
 from p2f_client.p2f_client import P2F_Client
 from logger_tests import logger
 from report_result import add_report
-from test_utils import create_random_lat, create_random_lon, create_random_float
+import test_utils
 from test_admincheat import get_random_existing_uuid
 
 def insert_location(client: P2F_Client):
@@ -11,9 +11,9 @@ def insert_location(client: P2F_Client):
     new_location = client.harm_location.data_model(
         location_name=f"{client.auth_email} Location {location_code}",
         location_code=location_code, 
-        latitude=create_random_lat(),
-        longitude=create_random_lon(),
-        elevation=create_random_float(-1000, 5000),
+        latitude=test_utils.create_random_lat(),
+        longitude=test_utils.create_random_lon(),
+        elevation=test_utils.create_random_float(-1000, 5000),
         location_age=choice([0,0,0,0,0,0, randint(0, 5_000_000)])
     )
     logger.debug(f"Trying to insert the location {new_location.model_dump_json(exclude_unset=True)}")
